@@ -109,7 +109,12 @@ h2{font-size:0.72rem;margin:12.1px 0 4.4px;font-weight:800}
 .ask input{background:#fff}
 .ask .back{color:var(--green);font-weight:800;padding:3.3px 2px}
 /* الحركات */
-.tx{display:flex;align-items:center;gap:6.6px;width:100%;text-align:right;padding:6.6px 2px;border-bottom:1px solid var(--line);min-height:40.32px;background:#fff}
+.tx{display:flex;align-items:center;gap:4.4px;width:100%;text-align:right;padding:2px;border-bottom:1px solid var(--line);min-height:40.32px;background:#fff}
+.tx-main{display:flex;align-items:center;gap:6.6px;flex:1;min-width:0;text-align:right;padding:4.6px 0;background:#fff;font:inherit;min-height:36px}
+.tx-main:active{background:#f7f7f7}
+.tx-edit{width:32px;height:32px;border-radius:7.8px;display:grid;place-items:center;background:#f6f6f6;color:var(--muted);flex:none}
+.tx-edit svg{width:12.35px;height:12.35px}
+.tx-edit:active{background:#eee}
 .tx:last-child{border-bottom:0}
 .tx .ic{width:24.8px;height:24.8px;border-radius:7.8px;display:grid;place-items:center;font-weight:800;color:#fff;flex:none;font-size:0.72rem}
 .tx .mid{flex:1;min-width:0}
@@ -662,10 +667,11 @@ function txRow(t){
   var cat=catById(t.catId);
   var name=t.merchant||"جهة غير معروفة";
   var sub=catLabel(t.catId,t.subId)+(t.bank?" · "+t.bank:"");
-  return '<button class="tx" data-tx="'+t.id+'">'+
+  return '<div class="tx"><button type="button" class="tx-main" data-cat-filter="'+(t.catId||"none")+'" data-sub-filter="'+(t.subId||"")+'" data-cat-kind="'+t.type+'" aria-label="عرض كل حركات البند">'+
     '<span class="ic" style="background:'+(cat?cat.color:"#9aa5a0")+'">'+esc(name.trim().charAt(0)||"؟")+'</span>'+
     '<span class="mid"><span class="name">'+esc(name)+'</span><br><span class="sub">'+esc(sub)+'</span></span>'+
-    '<span class="amt '+t.type+'"><span class="num">'+(t.type==="out"?"−":"+")+fmt(t.amount)+'</span> <span class="cur">ر.ع</span></span></button>';
+    '<span class="amt '+t.type+'"><span class="num">'+(t.type==="out"?"−":"+")+fmt(t.amount)+'</span> <span class="cur">ر.ع</span></span></button>'+
+    '<button type="button" class="tx-edit" data-edit-tx="'+t.id+'" aria-label="تعديل الحركة">'+ICON_EDIT+'</button></div>';
 }
 function renderPeriod(){
   var r=periodRange(), nameEl=$("month-name");
@@ -1248,11 +1254,41 @@ function openAddSheet(){
 $("month-prev").addEventListener("click",function(){ stepMonth(-1); });
 $("month-next").addEventListener("click",function(){ stepMonth(1); });
 $("month-center").addEventListener("click",openPeriodSheet);
+/* السحب يمين/شمال ينقل الشهور: شمال = الشهر اللي بعده، يمين = اللي قبله
+   (نفس اتجاه الأسهم: اللي بعده على الشمال واللي قبله على اليمين).
+   البند والفلتر المختارين يفضلوا ثابتين، والسحب ما يفتحش تعديل ولا بند. */
+var swipeX=null,swipeY=null,swipeT=0,swipeMoved=false;
+document.addEventListener("touchstart",function(e){
+  if(e.touches.length!==1){ swipeX=null; return; }
+  if($("scrim").classList.contains("on")||$("lock").classList.contains("on")){ swipeX=null; return; }
+  if($("period-wrap").style.display==="none"){ swipeX=null; return; }
+  if(e.target.closest("input,textarea,select")){ swipeX=null; return; }
+  swipeX=e.touches[0].clientX; swipeY=e.touches[0].clientY; swipeT=Date.now(); swipeMoved=false;
+},{passive:true});
+document.addEventListener("touchmove",function(e){
+  if(swipeX===null||e.touches.length!==1) return;
+  if(Math.abs(e.touches[0].clientX-swipeX)>12) swipeMoved=true;
+},{passive:true});
+document.addEventListener("touchend",function(e){
+  if(swipeX===null) return;
+  var dx=e.changedTouches[0].clientX-swipeX;
+  var dy=e.changedTouches[0].clientY-swipeY;
+  var dt=Date.now()-swipeT;
+  swipeX=null;
+  if(Math.abs(dx)>=60 && Math.abs(dx)>Math.abs(dy)*1.6 && dt<900){
+    stepMonth(dx<0?1:-1);
+  }
+  setTimeout(function(){ swipeMoved=false; },400);
+},{passive:true});
+document.addEventListener("touchcancel",function(){ swipeX=null; setTimeout(function(){ swipeMoved=false; },400); },{passive:true});
+document.addEventListener("click",function(e){
+  if(swipeMoved){ swipeMoved=false; e.preventDefault(); e.stopPropagation(); }
+},true);
 document.addEventListener("click",function(e){
   var cf=e.target.closest("[data-cat-filter]");
   if(cf){ selectCat(cf.getAttribute("data-cat-filter"),cf.getAttribute("data-sub-filter")||"",cf.getAttribute("data-cat-kind")||"",true); return; }
-  var t=e.target.closest("[data-tx]");
-  if(t){ var tx=S.tx.filter(function(x){return x.id===t.getAttribute("data-tx");})[0]; if(tx) openTxSheet(tx); return; }
+  var et=e.target.closest("[data-edit-tx]");
+  if(et){ var tx=S.tx.filter(function(x){return x.id===et.getAttribute("data-edit-tx");})[0]; if(tx) openTxSheet(tx); return; }
   var as=e.target.closest("[data-add-sub]");
   if(as){ var par=catById(as.getAttribute("data-add-sub"));
     if(par) openCatSheet(null,{kind:par.kind,parentId:par.id}); return; }
