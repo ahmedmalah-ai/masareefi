@@ -326,8 +326,11 @@ nav .in{max-width:600px;display:grid;grid-template-columns:repeat(4,1fr)}
 .ie-row button b{color:#111;font-weight:800}
 .ie-row button.on{color:#111;border-bottom-color:#f04b3e}
 .pie-wrap{text-align:center;padding:12px 0 4px}
-.pie-wrap svg{max-width:300px;width:88%;height:auto}
-.pie-lbl{font-size:10.5px;font-weight:700;fill:#333}
+.pie-wrap svg{max-width:360px;width:100%;height:auto;overflow:visible}
+.pie-lbl{font-size:10.5px;font-weight:700;fill:#000}
+html[data-theme="dark"] .pie-lbl{fill:#fff}
+.pie-leader{fill:none;stroke-width:1.2}
+.pie-slice{stroke:var(--bg);stroke-width:1.5}
 .stat-row{display:flex;align-items:center;gap:9px;width:100%;text-align:right;padding:11px 2px;border-bottom:1px solid var(--line);background:#fff;min-height:48px}
 .stat-row:active{background:#f7f7f7}
 .pct-badge{flex:none;min-width:44px;text-align:center;color:#fff;font-weight:800;font-size:.75rem;border-radius:7px;padding:4px 5px}
@@ -1182,30 +1185,67 @@ function catTotals(list,type){
 }
 function pieSvg(rows,total){
   if(!rows.length||!total) return '<div class="empty">ما فيش حركات في الفترة دي.</div>';
-  var cx=150,cy=118,r=82,start=-Math.PI/2,paths="",labels="";
+  var W=360,H=264,cx=180,cy=132,r=76,start=-Math.PI/2,paths="",items=[];
   rows.forEach(function(row){
-    var frac=row.amt/total, end=start+frac*Math.PI*2;
+    var frac=row.amt/total, end=start+frac*Math.PI*2, mid=(start+end)/2;
     if(frac>=0.999){
-      paths+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+row.color+'" data-cat-detail="'+row.id+'" data-detail-kind="'+statsKind+'" style="cursor:pointer"/>';
+      paths+='<circle class="pie-slice" cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+row.color+'" data-cat-detail="'+row.id+'" data-detail-kind="'+statsKind+'" style="cursor:pointer"/>';
     }else{
       var x1=cx+r*Math.cos(start),y1=cy+r*Math.sin(start),
           x2=cx+r*Math.cos(end),y2=cy+r*Math.sin(end),
           large=frac>0.5?1:0;
-      paths+='<path d="M'+cx+','+cy+' L'+x1.toFixed(1)+','+y1.toFixed(1)+
+      paths+='<path class="pie-slice" d="M'+cx+','+cy+' L'+x1.toFixed(1)+','+y1.toFixed(1)+
         ' A'+r+','+r+' 0 '+large+' 1 '+x2.toFixed(1)+','+y2.toFixed(1)+' Z" fill="'+row.color+
-        '" stroke="#fff" stroke-width="1.5" data-cat-detail="'+row.id+'" data-detail-kind="'+statsKind+'" style="cursor:pointer"/>';
+        '" data-cat-detail="'+row.id+'" data-detail-kind="'+statsKind+'" style="cursor:pointer"/>';
     }
     if(row.pct>=2.5){
-      var mid=(start+end)/2, lx=cx+(r+26)*Math.cos(mid), ly=cy+(r+20)*Math.sin(mid);
-      var anchor=lx<cx-8?"end":(lx>cx+8?"start":"middle");
       var nm=row.cat?row.cat.name:"من غير قسم";
-      if(nm.length>16) nm=nm.slice(0,15)+"…";
-      labels+='<text class="pie-lbl" x="'+lx.toFixed(0)+'" y="'+ly.toFixed(0)+'" text-anchor="'+anchor+'">'+
-        esc(nm)+' '+row.pct.toFixed(1)+'%</text>';
+      if(nm.length>13) nm=nm.slice(0,12)+"…";
+      items.push({row:row,mid:mid,cos:Math.cos(mid),sin:Math.sin(mid),
+        name:nm,pct:row.pct.toFixed(1)+"%",
+        y:cy+(r+16)*Math.sin(mid)});
     }
     start=end;
   });
-  return '<div class="pie-wrap"><svg viewBox="0 0 300 236" role="img" aria-label="رسم دائري بنسب الأقسام">'+paths+labels+'</svg></div>';
+  /* التسميات بره الدايرة: يمين وشمال، ومتوزعة رأسيًا عشان ما تتزاحمش */
+  ["left","right"].forEach(function(side){
+    var group=items.filter(function(it){
+      return side==="left"?it.cos<-0.18:it.cos>0.18; })
+      .sort(function(a,b){return a.y-b.y;});
+    var gap=28,top=22,bottom=H-22;
+    group.forEach(function(it,i){
+      it.side=side;
+      it.ly=Math.max(top,Math.min(bottom,it.y));
+      if(i>0) it.ly=Math.max(it.ly,group[i-1].ly+gap);
+    });
+    for(var i=group.length-1;i>=0;i--){
+      group[i].ly=Math.min(group[i].ly,bottom-(group.length-1-i)*gap);
+      if(i>0) group[i-1].ly=Math.min(group[i-1].ly,group[i].ly-gap);
+    }
+    group.forEach(function(it){ it.ly=Math.max(top,it.ly); });
+  });
+  items.forEach(function(it){
+    if(!it.side){ /* فوق أو تحت الدايرة على طول */
+      it.side=it.sin<0?"top":"bottom";
+      it.ly=it.side==="top"?18:H-18;
+    }
+  });
+  var labels=items.map(function(it){
+    var ex=cx+r*it.cos, ey=cy+r*it.sin,
+        mx=cx+(r+10)*it.cos, my=cy+(r+10)*it.sin, lx,anchor,points;
+    if(it.side==="left"){ lx=cx-r-16; anchor="end";
+      points=ex+","+ey+" "+mx+","+my+" "+(lx+4)+","+it.ly;
+    }else if(it.side==="right"){ lx=cx+r+16; anchor="start";
+      points=ex+","+ey+" "+mx+","+my+" "+(lx-4)+","+it.ly;
+    }else{ lx=cx; anchor="middle";
+      points=ex+","+ey+" "+mx+","+my+" "+lx+","+(it.ly+(it.side==="top"?12:-12));
+    }
+    return '<g data-cat-detail="'+it.row.id+'" data-detail-kind="'+statsKind+'" style="cursor:pointer">'+
+      '<polyline class="pie-leader" stroke="'+it.row.color+'" points="'+points+'"/>'+
+      '<text class="pie-lbl" x="'+lx+'" y="'+(it.ly-2).toFixed(1)+'" text-anchor="'+anchor+'">'+
+      esc(it.name)+'<tspan x="'+lx+'" dy="13">'+esc(it.pct)+'</tspan></text></g>';
+  }).join("");
+  return '<div class="pie-wrap"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="رسم دائري بنسب الأقسام">'+paths+labels+'</svg></div>';
 }
 function renderStats(){
   document.querySelectorAll("#stats-seg button").forEach(function(b){
@@ -2122,13 +2162,7 @@ $("home-tabs").addEventListener("click",function(e){
 $("sum-total-btn").addEventListener("click",function(){ homeTypeFilter="all"; clearCatFilter(); renderAll(); });
 (function(){ var n=new Date(); $("nav-date").textContent=n.getDate()+"/"+(n.getMonth()+1); })();
 if($("more-import")) $("more-import").onclick=function(){ $("import-file").click(); };
-function openAddSheet(){
-  openSheet('<h3>إضافة حركة</h3>'+
-    '<button class="add-choice" id="add-manual">حركة يدوي<span>المبلغ والقسم بنفسك</span></button>'+
-    '<button class="add-choice" id="add-paste">لصق رسالة بنك<span>بنك مسقط أو بنك صحار</span></button>');
-  $("add-manual").onclick=function(){ closeSheet(); openTxSheet(null); };
-  $("add-paste").onclick=function(){ closeSheet(); showView("paste"); };
-}
+function openAddSheet(){ openTxSheet(null); }
 $("month-prev").addEventListener("click",function(){ stepMonth(-1); });
 $("month-next").addEventListener("click",function(){ stepMonth(1); });
 $("month-center").addEventListener("click",openPeriodSheet);
