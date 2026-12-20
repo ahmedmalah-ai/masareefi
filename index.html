@@ -299,7 +299,6 @@ nav .in{max-width:600px;display:grid;grid-template-columns:repeat(4,1fr)}
 .cat-cell.on{border-color:#f04b3e;background:#fdeceb;color:#c0392b}
 .cat-cell.add{border-style:dashed;color:var(--green)}
 .keypad{padding:8px 2px 2px}
-.kp-disp{text-align:right;font-size:1.5rem;font-weight:800;padding:8px 6px;border-bottom:2px solid #f04b3e;min-height:52px;overflow-wrap:anywhere}
 .kp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;direction:ltr}
 .kp-grid button{border:1px solid var(--line);border-radius:10px;background:#fafafa;font-size:1.05rem;font-weight:700;min-height:50px}
 .kp-grid .kp-empty{background:#f2f2f7;border:1px solid var(--line);border-radius:10px;min-height:50px}
@@ -1971,6 +1970,7 @@ function openTxSheet(tx,prefill){
   /* شبكة الأقسام 3 أعمدة من تحت */
   function openCatGrid(){
     if(type==="transfer"){ toast("التحويل من غير قسم"); return; }
+    paint();
     var panel=$("f-panel");
     function grid(items,cur,onPick,addLabel){
       panel.innerHTML='<div class="panel-h"><b>Category</b><button type="button" id="panel-x">إغلاق ✕</button></div>'+
@@ -2006,14 +2006,21 @@ function openTxSheet(tx,prefill){
   /* لوحة الأرقام / الآلة الحاسبة */
   function openKeypad(){
     var expr=amountVal||"", panel=$("f-panel");
-    panel.innerHTML='<div class="keypad"><div class="kp-disp num" id="kp-disp" dir="ltr"></div>'+
+    panel.innerHTML='<div class="keypad">'+
       '<div class="kp-grid">'+
       ["+","−","×","÷","7","8","9","=","4","5","6",".","1","2","3","⌫","","0","","OK"].map(function(k){
         if(k==="") return '<div class="kp-empty" aria-hidden="true"></div>';
         var cls=k==="OK"?"kp-ok":("÷×−+⌫=".indexOf(k)>-1?"kp-op":"");
         return '<button type="button" class="'+cls+'" data-k="'+k+'">'+k+'</button>';
       }).join("")+'</div></div>';
-    function disp(){ $("kp-disp").textContent=expr||"0"; }
+    function disp(){
+      var av=$("f-amount-v");
+      if(av){ av.textContent=expr||"0.000";
+        av.className="fv amt-v num"+(type==="in"?" in":""); }
+      if(!expr){ amountVal=""; return; }
+      var v=calc(expr.replace(/[+−×÷.]+$/,""));
+      amountVal=(v!==null&&v>0)?String(v):"";
+    }
     function calc(e){
       e=e.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-");
       if(!/^[0-9+\-*/. ]+$/.test(e)) return null;
