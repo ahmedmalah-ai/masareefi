@@ -282,7 +282,12 @@ nav .in{max-width:600px;display:grid;grid-template-columns:repeat(4,1fr)}
 .cal-day.today{border-color:#f04b3e}
 
 /* شاشة الإضافة زي التطبيق القديم بالأبيض */
-.tx-sheet{margin:-4px -2px 0}
+.sheet.tx-mode{overflow:hidden}
+.tx-sheet{margin:-4px -2px 0;display:flex;flex-direction:column;max-height:calc(92dvh - 16px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.tx-top,.tx-foot{flex:none}
+#f-panel{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#f-panel .panel-h{position:sticky;top:0;background:#fff;z-index:2}
+html[data-theme="dark"] #f-panel .panel-h{background:#1c1c1e}
 .type-seg{display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid var(--line);margin-bottom:4px}
 .type-seg button{font-size:.85rem;font-weight:700;color:#999;padding:9px 2px;border-bottom:2.5px solid transparent;min-height:40px}
 .type-seg button.on{color:#111;border-bottom-color:#f04b3e}
@@ -1921,7 +1926,7 @@ function ingest(raw,fromShortcut){
 
 /* ================= شاشات التعديل ================= */
 function openSheet(html){ $("sheet").innerHTML=html; $("scrim").classList.add("on"); }
-function closeSheet(){ $("scrim").classList.remove("on"); $("sheet").innerHTML=""; }
+function closeSheet(){ $("scrim").classList.remove("on"); $("sheet").classList.remove("tx-mode"); $("sheet").innerHTML=""; }
 $("scrim").addEventListener("click",function(e){ if(e.target===$("scrim")) closeSheet(); });
 
 function openTxSheet(tx,prefill){
@@ -1933,7 +1938,7 @@ function openTxSheet(tx,prefill){
   function catName(){ var c=catById(selCat),sb=catById(selSub);
     if(type==="transfer") return "Transfer";
     return c?(c.name+(sb?" › "+sb.name:"")):""; }
-  openSheet('<div class="tx-sheet">'+
+  openSheet('<div class="tx-sheet"><div class="tx-top">'+
     '<div class="type-seg">'+
       '<button type="button" data-t="in">Income</button>'+
       '<button type="button" data-t="out">Expense</button>'+
@@ -1947,11 +1952,12 @@ function openTxSheet(tx,prefill){
       ["","بنك مسقط","بنك صحار","كاش","بنك آخر"].map(function(b){
         return '<option value="'+b+'"'+(b===d.bank?" selected":"")+'>'+(b||"—")+'</option>';}).join("")+
     '</select></div>'+
-    '<div class="frow"><span class="fl">Note</span><input id="f-merchant" value="'+esc(d.merchant)+'" placeholder="اكتب الوصف"></div>'+
+    '<div class="frow"><span class="fl">Note</span><input id="f-merchant" value="'+esc(d.merchant)+'" placeholder="اكتب الوصف"></div></div>'+
     '<div id="f-panel"></div>'+
-    '<button class="btn btn-main" id="f-save" style="margin-top:12px;background:#f04b3e">Save</button>'+
+    '<div class="tx-foot"><button class="btn btn-main" id="f-save" style="margin-top:12px;background:#f04b3e">Save</button>'+
     '<div class="row" style="margin-top:4.4px"><button class="btn btn-ghost" id="f-cancel">إلغاء</button>'+
-    (isNew?"":'<button class="btn btn-danger" id="f-del">حذف الحركة</button>')+'</div></div>');
+    (isNew?"":'<button class="btn btn-danger" id="f-del">حذف الحركة</button>')+'</div></div></div>');
+  $("sheet").classList.add("tx-mode");
   function paint(){
     document.querySelectorAll(".type-seg button").forEach(function(b){
       b.classList.toggle("on",b.getAttribute("data-t")===type); });
@@ -2000,7 +2006,7 @@ function openTxSheet(tx,prefill){
         S.cats.push(nc); save(); selCat=nc.id; selSub=""; panel.innerHTML=""; paint(); };
     }
     mainGrid();
-    panel.scrollIntoView({behavior:"smooth",block:"end"});
+    panel.scrollTop=0;
   }
   $("f-cat-row").onclick=openCatGrid;
   /* لوحة الأرقام / الآلة الحاسبة */
@@ -2040,7 +2046,7 @@ function openTxSheet(tx,prefill){
       };
     });
     disp();
-    panel.scrollIntoView({behavior:"smooth",block:"end"});
+    panel.scrollTop=0;
   }
   $("f-amount-row").onclick=openKeypad;
   paint();
