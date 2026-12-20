@@ -1835,13 +1835,13 @@ function ingest(raw,fromShortcut){
   var m=matchCategory(p);
   if(m){
     var tx={id:uid(),type:p.type,amount:p.amount,merchant:p.merchant||"جهة غير معروفة",
-            catId:m.catId,subId:m.subId,bank:p.bank,date:p.date,note:"",raw:p.raw,hash:p.hash,created:Date.now()};
+            catId:m.catId,subId:m.subId,bank:p.bank,date:p.date,note:"",raw:"",hash:p.hash,created:Date.now()};
     S.tx.push(tx); save(); renderAll();
     toast("اتسجلت: "+tx.merchant+" · "+fmtOMR(tx.amount)+" · "+catLabel(tx.catId,tx.subId),"تراجع",function(){
       S.tx=S.tx.filter(function(t){return t.id!==tx.id;}); save(); renderAll();
     });
   }else{
-    S.pending.push(p); save(); generateRepeats(); renderAll(); applyAccent(); showView("home");
+    p.raw=""; S.pending.push(p); save(); generateRepeats(); renderAll(); applyAccent(); showView("home");
     toast(fromShortcut?"وصلت حركة جديدة — دي إيه؟":"دي إيه؟ اختار قسمها");
     window.scrollTo({top:0,behavior:"smooth"});
   }
@@ -2704,6 +2704,8 @@ function applyTheme(){
 if(window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){
   if((S.settings.theme||"auto")==="auto") applyTheme();
 });
+
+
 
 applyTheme(); renderAll(); applyLang(); showView("home");
 (function(){
