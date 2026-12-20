@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light only">
+<meta name="color-scheme" content="light dark">
+<script>try{var _s=JSON.parse(localStorage.getItem("msryfy_v2")||"{}").settings||{};var _t=_s.theme||"auto";document.documentElement.dataset.theme=_t==="dark"||(_t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";if(_s.lang==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr"}}catch(e){}</script>
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -27,8 +28,8 @@
   --radius:10.4px;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;background:#fff;color-scheme:light only}
-body{font-size:13px;margin:0;background:#fff;color:var(--ink);overflow-x:hidden;
+html{-webkit-text-size-adjust:100%;background:var(--bg);color-scheme:light dark}
+body{font-size:13px;margin:0;background:var(--bg);color:var(--ink);overflow-x:hidden;
   font-family:"Cairo",system-ui,-apple-system,"Segoe UI",sans-serif;
   padding-bottom:calc(58px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -359,6 +360,21 @@ nav .in{max-width:600px;display:grid;grid-template-columns:repeat(4,1fr)}
 .detail-total .v{font-size:1.25rem;font-weight:800}
 .chart-wrap{padding:8px 0 2px;border-bottom:6px solid #f7f7f7}
 .chart-wrap svg{width:100%;height:auto;display:block}
+
+/* الوضع الغامق */
+html[data-theme="dark"]{--bg:#121212;--card:#1c1c1e;--ink:#f2f2f2;--muted:#a3a3a3;--line:#333;--green:#35b586;--green2:#2e9e6b;--green-soft:#17352a;--amber:#e0a93e;--amber-soft:#3a2f14;--red:#ff6b5e;--red-soft:#3d1d1a;--blue:#5aa9e6;color-scheme:dark}
+html[data-theme="dark"] body{background:#121212}
+html[data-theme="dark"] .card,html[data-theme="dark"] .stat,html[data-theme="dark"] .sheet,html[data-theme="dark"] nav,html[data-theme="dark"] #lock,html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea,html[data-theme="dark"] .sum-box,html[data-theme="dark"] .all-btn,html[data-theme="dark"] .chip,html[data-theme="dark"] .btn-ghost,html[data-theme="dark"] .cat-chip,html[data-theme="dark"] .tx,html[data-theme="dark"] .tx-main,html[data-theme="dark"] button.bar-sub,html[data-theme="dark"] .bar-btn,html[data-theme="dark"] .cat-banner .back-all,html[data-theme="dark"] .cat-view,html[data-theme="dark"] .seg button.on,html[data-theme="dark"] .type-toggle button,html[data-theme="dark"] .add-choice,html[data-theme="dark"] .cal-day,html[data-theme="dark"] .frow,html[data-theme="dark"] .frow input,html[data-theme="dark"] .frow select,html[data-theme="dark"] .cat-cell,html[data-theme="dark"] .scale-sel,html[data-theme="dark"] .mode-row,html[data-theme="dark"] .mode-cancel,html[data-theme="dark"] .ie-row button,html[data-theme="dark"] .stat-row,html[data-theme="dark"] .set-row{background:#1c1c1e;color:var(--ink)}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea,html[data-theme="dark"] .all-btn,html[data-theme="dark"] .chip,html[data-theme="dark"] .btn-ghost,html[data-theme="dark"] .cat-chip,html[data-theme="dark"] .type-toggle button,html[data-theme="dark"] .add-choice,html[data-theme="dark"] .scale-sel{border-color:#3a3a3c}
+html[data-theme="dark"] .seg,html[data-theme="dark"] .seg3,html[data-theme="dark"] .icon-btn,html[data-theme="dark"] .tx-edit,html[data-theme="dark"] code,html[data-theme="dark"] .bar-track,html[data-theme="dark"] .budget-bar{background:#2c2c2e}
+html[data-theme="dark"] .day-head,html[data-theme="dark"] .set-sec,html[data-theme="dark"] .link-preview,html[data-theme="dark"] .kp-grid button,html[data-theme="dark"] .stat-sub{background:#242426}
+html[data-theme="dark"] .day-group,html[data-theme="dark"] .chart-wrap{border-bottom-color:#242426}
+html[data-theme="dark"] .tabs button.on,html[data-theme="dark"] .type-seg button.on,html[data-theme="dark"] .ie-row button.on,html[data-theme="dark"] .ie-row button b,html[data-theme="dark"] .sum-box .t,html[data-theme="dark"] .sum-box.total .v,html[data-theme="dark"] .set-row .tt,html[data-theme="dark"] .icon-top{color:var(--ink)}
+html[data-theme="dark"] .sum-box.on{background:#1c1c1e}
+html[data-theme="dark"] .sum-box.on.in{background:#16283a}
+html[data-theme="dark"] .sum-box.on.out,html[data-theme="dark"] .cat-cell.on{background:#3d1d1a}
+html[data-theme="dark"] .month-arrow:active,html[data-theme="dark"] .tx-main:active,html[data-theme="dark"] .bar-btn:active,html[data-theme="dark"] .stat-row:active,html[data-theme="dark"] .set-row:active,html[data-theme="dark"] .kp-grid button:active{background:#2c2c2e}
+html[dir="ltr"] .tx,html[dir="ltr"] .tx-main,html[dir="ltr"] button.bar-sub,html[dir="ltr"] .bar-btn,html[dir="ltr"] .cat-view,html[dir="ltr"] .add-choice,html[dir="ltr"] .frow,html[dir="ltr"] .stat-row,html[dir="ltr"] .menu button{text-align:left}
 </style>
 </head>
 <body>
@@ -586,14 +602,14 @@ nav .in{max-width:600px;display:grid;grid-template-columns:repeat(4,1fr)}
 var KEY = "msryfy_v2";
 var PALETTE = ["#e07a3f","#c94f6d","#7a5fb0","#1d6fb8","#0b6b4f","#8a6d1d","#b97d10","#4a7c59","#946b54","#5b8a8a","#a03d63","#3f6fb5","#6b8e23","#c0392b","#555f6b","#2e7d6b"];
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
-function emptyState(){ return {tx:[],cats:[],rules:[],pending:[],budgets:{},notes:[],repeats:[],accounts:[],tags:[],settings:{monthStart:1,carry:false,subCurrency:"",alarm:false,accent:"#f04b3e",lang:"ar"}}; }
+function emptyState(){ return {tx:[],cats:[],rules:[],pending:[],budgets:{},notes:[],repeats:[],accounts:[],tags:[],settings:{monthStart:1,carry:false,subCurrency:"",alarm:false,accent:"#f04b3e",lang:"ar",theme:"auto"}}; }
 var S;
 try{ S = JSON.parse(localStorage.getItem(KEY)) || null; }catch(e){ S = null; }
 if(!S || !Array.isArray(S.cats)){ S = emptyState(); save(); }
 S.tx=S.tx||[]; S.rules=S.rules||[]; S.pending=S.pending||[];
 S.budgets=S.budgets||{}; S.notes=S.notes||[]; S.repeats=S.repeats||[];
 S.accounts=S.accounts||[]; S.tags=S.tags||[];
-S.settings=Object.assign({monthStart:1,carry:false,subCurrency:"",alarm:false,accent:"#f04b3e",lang:"ar"},S.settings||{});
+S.settings=Object.assign({monthStart:1,carry:false,subCurrency:"",alarm:false,accent:"#f04b3e",lang:"ar",theme:"auto"},S.settings||{});
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 
 /* ================= أدوات ================= */
@@ -1400,7 +1416,7 @@ function renderSettings(){
     setRow("currency","money","Main Currency Setting","OMR (ر.ع)")+
     setRow("sub-currency","money","Sub Currency Setting",S.settings.subCurrency||"من غير عملة تانية")+
     setRow("alarm","bell","Alarm Setting","",S.settings.alarm?"ON":"OFF")+
-    setRow("style","style","Style","أبيض")+
+    setRow("style","style","Style",S.settings.theme==="dark"?"غامق":S.settings.theme==="light"?"فاتح":"حسب الموبايل")+
     setRow("icon","style","Application Icon","مصاريفي على الشاشة الرئيسية")+
     setRow("lang","lang","Language Setting",S.settings.lang==="en"?"English":"العربية")+
     '<div class="set-sec">مصاريفي</div>'+
@@ -1673,12 +1689,19 @@ function applyAccent(){
 }
 function openStyle(){
   var colors=[["#f04b3e","أحمر"],["#0b6b4f","أخضر"],["#2f8fe8","أزرق"],["#7a5fb0","بنفسجي"]];
-  openSheet('<h3>Style</h3><p class="muted small">الواجهة بيضا، واختار لون التمييز.</p>'+
+  openSheet('<h3>Style</h3><p class="muted small">اختار الواجهة فاتحة أو غامقة أو حسب الموبايل، ولون التمييز.</p>'+
+    '<div class="seg">'+[["auto","حسب الموبايل"],["light","فاتح"],["dark","غامق"]].map(function(t){
+      return '<button type="button" class="'+((S.settings.theme||"auto")===t[0]?"on":"")+'" data-theme-set="'+t[0]+'">'+t[1]+'</button>';
+    }).join("")+'</div>'+
     '<div class="swatches">'+colors.map(function(c){
       return '<button type="button" class="sw'+(S.settings.accent===c[0]?" on":"")+'" data-accent="'+c[0]+'" style="background:'+c[0]+'" aria-label="'+c[1]+'"></button>';
     }).join("")+'</div>'+
     '<button class="btn btn-ghost" id="style-close" style="width:100%;margin-top:10px">إغلاق</button>');
   $("style-close").onclick=closeSheet;
+  document.querySelectorAll("[data-theme-set]").forEach(function(b){
+    b.onclick=function(){ S.settings.theme=b.getAttribute("data-theme-set");
+      save(); applyTheme(); renderSettings(); openStyle(); };
+  });
   document.querySelectorAll("[data-accent]").forEach(function(b){
     b.onclick=function(){ S.settings.accent=b.getAttribute("data-accent");
       save(); applyAccent(); openStyle(); toast("اتغير اللون ✓"); };
@@ -1693,7 +1716,7 @@ function openLang(){
     '<button class="btn btn-ghost" id="lang-cancel" style="width:100%;margin-top:4px">إلغاء</button>');
   $("lang-cancel").onclick=closeSheet;
   $("lang-save").onclick=function(){
-    S.settings.lang=$("lang-sel").value; save(); closeSheet(); renderSettings(); toast("اتحفظت ✓");
+    S.settings.lang=$("lang-sel").value; save(); closeSheet(); applyLang(); renderAll(); toast("اتحفظت ✓");
   };
 }
 
@@ -2570,7 +2593,85 @@ function openDisableLock(){
 }
 
 /* ================= بداية + باراميتر الاختصار ================= */
-renderAll(); showView("home");
+/* ================= اللغة والوضع الفاتح/الغامق ================= */
+var I18N={
+"مصاريفي":"Masareefi","المزيد":"More","رجوع":"Back","رجوع للكل":"Back to all","إغلاق":"Close","إلغاء":"Cancel","حفظ":"Save","حذف":"Delete","تعديل":"Edit","إضافة":"Add","إضافة حركة":"Add transaction","حركة يدوي":"Manual transaction","لصق رسالة بنك":"Paste bank message","الصق رسالة البنك هنا...":"Paste the bank message here...","الصق رسالة البنك":"Paste bank message","سجّلها":"Record it","بحث":"Search","دوّر باسم الجهة أو القسم...":"Search by name or category...","دوّر على كلمة...":"Search a word...","فلترة الفترة":"Filter period","الشهر اللي قبله":"Previous month","الشهر اللي بعده":"Next month","المصروفات":"Expenses","الإيرادات":"Income","الصافي":"Net","الكل":"All","حركات المصروفات":"Expense transactions","حركات الإيرادات":"Income transactions","لا حركات":"No transactions","لا مصروفات في الفترة دي":"No expenses in this period","لا إيرادات في الفترة دي":"No income in this period","ما فيش حركات في الفترة دي.":"No transactions in this period.","ما فيش حركات لسه.":"No transactions yet.","ما فيش حركات مطابقة في الفترة دي.":"No matching transactions in this period.","التوتال في":"Total in","بند:":"Category:","حركة":"transaction","حركات":"transactions","في الفترة دي":"in this period","عرض الكل":"Show all","عرض المصروفات بس":"Show expenses only","عرض الإيرادات بس":"Show income only","عرض كل الحركات":"Show all transactions","عرض حركات البند":"Show category transactions","عرض حركات البند الفرعي":"Show subcategory transactions","عرض كل حركات البند":"Show all category transactions","فتح شاشة البند":"Open category screen","رسم دائري بنسب الأقسام":"Pie chart of category shares","رسم خطي لتوتال البند عبر الشهور":"Line chart of category total over months",
+"النهاردة":"Today","إمبارح":"Yesterday","الشهر الحالي":"This month","الشهر اللي فات":"Last month","الأسبوع اللي فات":"Last week","السنة اللي فاتت":"Last year","كل الحركات من أول ما بدأت":"All transactions since you started","فترة مخصصة من يوم ليوم":"Custom period","اختيار فترة مخصصة من يوم ليوم":"Choose a custom period","من تاريخ":"From","إلى تاريخ":"To","تطبيق الفترة":"Apply period","اختار تاريخ البداية وتاريخ النهاية الأول.":"Choose the start and end dates first.","الفترة":"Period","الفترة:":"Period:","الشهر":"Month","يوم":"day",
+"أقسام المصروفات":"Expense categories","أقسام الإيرادات":"Income categories","الأقسام":"Categories","الأقسام والقواعد":"Categories & rules","قواعد التصنيف":"Classification rules","القسم الرئيسي":"Main category","القسم الفرعي":"Subcategory","قسم رئيسي جديد":"New main category","قسم فرعي جديد":"New subcategory","قسم جديد":"New category","اسم القسم الجديد":"New category name","اسم القسم الرئيسي":"Main category name","اسم القسم الفرعي":"Subcategory name","اسم القسم الفرعي الجديد":"New subcategory name","اختار القسم":"Choose category","اختار القسم الرئيسي":"Choose main category","كل الأقسام الرئيسية":"All main categories","كل الأقسام الفرعية":"All subcategories","من غير قسم":"No category","من غير قسم فرعي":"No subcategory","من غير قسم فرعي.":"No subcategory.","هتبقى من غير قسم.":"It will have no category.","ما فيش أقسام":"No categories","لسه ما فيش أقسام":"No categories yet","ضيف قسم رئيسي الأول":"Add a main category first","ضيف أقسام مصروفات الأول من":"Add expense categories first from","تعديل القسم الرئيسي":"Edit main category","تعديل القسم الفرعي":"Edit subcategory","حذف القسم الرئيسي":"Delete main category","حذف القسم الفرعي":"Delete subcategory","اتحذف القسم":"Category deleted","اتحذف القسم الفرعي":"Subcategory deleted","قسمًا":"categories","فرعيًا":"subcategories","تحت القسم الرئيسي":"under the main category","هيتحذف معاه":"will be deleted with it","قسم رئيسي أو فرعي:":"Main or subcategory:",
+"قاعدة جديدة":"New rule","تعديل القاعدة":"Edit rule","حذف القاعدة":"Delete rule","الكلمة":"Keyword","اكتب الكلمة":"Type the keyword","اكتب كلمة من اسم الجهة":"Type a word from the merchant name","لو اسم الجهة فيه الكلمة دي، الحركة تتصنف لوحدها.":"If the merchant name contains this word, it is classified automatically.","ما فيش قواعد لسه. القواعد بتتكون لوحدها لما تصنف حركة، أو ضيف قاعدة يدوي.":"No rules yet. Rules are created when you classify a transaction, or add one manually.","التصنيف التلقائي من اسم الجهة":"Auto-classification by merchant name","سؤال التصنيف":"Classification question","دي إيه؟":"What is this?","دي إيه؟ اختار قسمها":"What is this? Choose its category","الفلوس دي اتصرفت في إيه؟":"What was this money spent on?","الفلوس دي جت من إيه؟":"Where did this money come from?","وهفتكرها بعد كده":"and I will remember it","بعدين":"Later","جهة غير معروفة":"Unknown merchant","الجهة":"Merchant","اسم الجهة":"Merchant name",
+"تعديل الحركة":"Edit transaction","حذف الحركة":"Delete transaction","تحذف الحركة دي؟":"Delete this transaction?","المبلغ (ر.ع)":"Amount (OMR)","المبلغ بالريال العماني":"Amount in Omani rials","اكتب المبلغ":"Type the amount","اكتب مبلغ صح الأول":"Type a valid amount first","اكتب المبلغ الأول":"Type the amount first","الوصف":"Description","اكتب الوصف":"Type the description","الحساب":"Account","حساب جديد":"New account","اسم الحساب":"Account name","اكتب اسم الحساب":"Type the account name","تعديل الحساب":"Edit account","حذف الحساب":"Delete account","تحذف الحساب ده من القائمة؟ الحركات نفسها ما هتتمسحش.":"Delete this account from the list? Transactions will not be deleted.","ما فيش حسابات لسه.":"No accounts yet.","الرصيد":"Balance","من غير حساب":"No account","بنك مسقط":"Bank Muscat","بنك صحار":"Bank Sohar","بنك آخر":"Another bank","كاش":"Cash","بنك مسقط، بنك صحار، كاش...":"Bank Muscat, Bank Sohar, cash...","النوع":"Type","مصروف":"Expense","إيراد":"Income","تحويل":"Transfer","تحويل إلى":"Transfer to","الاسم":"Name","اكتب الاسم":"Type the name","اللون":"Color","أحمر":"Red","أخضر":"Green","أزرق":"Blue","بنفسجي":"Purple","تمام":"OK","أيوه، احذف":"Yes, delete","لأ، خليها":"No, keep it","اتحفظ":"Saved","اتحفظت":"Saved","اتحذف":"Deleted","اتحذفت":"Deleted","اتنسخ":"Copied","اتنسخت":"Copied","النسخ ما اشتغلش":"Copy failed","جاهز للنسخ":"Ready to copy",
+"ربط رسائل البنك":"Link bank messages","ربط رسائل البنك في دقيقتين":"Link bank messages in two minutes","انسخ رابط الربط":"Copy link URL","اتنسخ رابط الربط":"Link URL copied","أول رسالة بنك توصلك هتتسجل لوحدها":"The first bank message will be recorded automatically","الرسالة دي متسجلة قبل كده":"This message is already recorded","ما عرفتش أطلع المبلغ من الرسالة. سجلها يدوي.":"Could not read the amount. Record it manually.","ما عرفتش دي خصم ولا إيداع. سجلها يدوي.":"Could not tell if debit or credit. Record it manually.","الصق رسالة البنك الأول":"Paste the bank message first","تحليل رسالة البنك":"Analyzing bank message","وصلت حركة جديدة":"New transaction received","اتسجلت في":"Recorded in","اتسجلت:":"Recorded:",
+"استيراد بياناتي":"Import my data","اختار ملف":"Choose file","الملف ده مش ملف استيراد صحيح":"This is not a valid import file","تم الاستيراد":"Imported","بقى عندك":"You now have","قسم و":"categories and","حركة جديدة":"new transactions","كانت موجودة قبل كده فما اتكررتش":"already existed, not duplicated","تنزيل نسخة":"Download backup","استرجاع نسخة":"Restore backup","اتسترجعت النسخة":"Backup restored","مسح كل البيانات والبدء من الأول":"Erase all data and start over","تمسح كل الأقسام والقواعد والحركات وتبدأ من الأول على نضيف؟":"Erase all categories, rules and transactions and start fresh?","أيوه، امسح الكل":"Yes, erase all","اتمسح كل حاجة، ابدأ من الأول":"Everything erased, start over","بياناتك":"Your data","كل حاجة محفوظة على الجهاز ده بس، والمبالغ كلها بالريال العماني. اعمل نسخة احتياطية كل فترة.":"Everything is stored on this device only, in Omani rials. Back up regularly.",
+"الإعدادات والشرح":"Settings & help","اللغة":"Language","العربية":"Arabic","فاتح":"Light","غامق":"Dark","حسب الموبايل":"Follow phone","اختار الواجهة فاتحة أو غامقة أو حسب الموبايل، ولون التمييز.":"Choose light, dark, or follow your phone, and the accent color.","اتغير اللون":"Color changed","العملة الأساسية ريال عماني":"Main currency: Omani rial","العملة التانية":"Sub currency","من غير عملة تانية":"No sub currency","ريال عماني":"Omani rial","ريال سعودي":"Saudi riyal","درهم":"Dirham","دولار":"Dollar","جنيه مصري":"Egyptian pound","المبالغ نفسها بالريال العماني زي ما هي.":"Amounts stay in Omani rials.",
+"بصمة الوش والقفل":"Face ID & lock","بصمة الوش والرقم السري":"Face ID & passcode","القفل شغال":"Lock is on","القفل":"Lock","تفعيل ببصمة الوش":"Enable with Face ID","تفعيل قفل بصمة الوش":"Enable Face ID lock","بالرقم السري بس":"Passcode only","الرقم السري":"Passcode","الرقم السري (4 لـ 6 أرقام)":"Passcode (4 to 6 digits)","الرقم السري الحالي":"Current passcode","تغيير الرقم السري":"Change passcode","غيّر الرقم السري":"Change passcode","حفظ الرقم الجديد":"Save new passcode","اكتبه تاني للتأكيد":"Type it again to confirm","الرقم السري لازم 4 لـ 6 أرقام":"Passcode must be 4 to 6 digits","الرقمين مش زي بعض":"The two passcodes do not match","الرقم السري غلط":"Wrong passcode","الرقم السري غلط، جرّب تاني.":"Wrong passcode, try again.","الرقم السري الحالي غلط":"Current passcode is wrong","اتفعّل قفل بصمة الوش":"Face ID lock enabled","اتفعّل القفل بالرقم السري":"Passcode lock enabled","اتلغى القفل":"Lock disabled","إلغاء القفل":"Disable lock","اكتب الرقم السري عشان تلغي القفل.":"Type the passcode to disable the lock.","خليه شغال":"Keep it on","اقفل دلوقتي":"Lock now","دخول بالرقم السري":"Enter with passcode","التطبيق مقفول. اكتب الرقم السري عشان تفتح.":"App is locked. Type the passcode to open.","بص للتليفون، بصمة الوش هتفتح لوحدها.":"Look at your phone, Face ID will open it.","حاول ببصمة الوش تاني":"Try Face ID again","بصمة الوش ما اشتغلتش، اضغط في أي حتة عشان تحاول تاني، أو اكتب الرقم السري.":"Face ID did not work. Tap anywhere to retry, or type the passcode.","إعادة ربط بصمة الوش من التطبيق ده":"Re-link Face ID from this app","اتربطت بصمة الوش من التطبيق ده":"Face ID re-linked from this app","اقفل وافتح عشان تجربها":"Close and reopen to try it","فعّل القفل عشان التطبيق يطلب بصمة الوش":"Enable the lock so the app asks for Face ID","هيطلب بصمة الوش":"will ask for Face ID","كل ما التطبيق يفتح. الرقم السري بديل لو البصمة ما اشتغلتش، فاحفظه كويس.":"every time the app opens. The passcode is a fallback, keep it safe.",
+"الميزانية":"Budget","ميزانية الشهر لكل قسم مصروفات. اكتب المبلغ وسيبه، هيتحفظ لوحده.":"Monthly budget per expense category. Type the amount and it saves itself.","ميزانية كل قسم في الشهر":"Monthly budget per category","الباقي":"Remaining","باقي":"remaining","اتحفظت الميزانية":"Budget saved","متوسط الصرف في اليوم":"Average daily spending","تقارير":"Reports",
+"ملاحظة":"Note","اكتب ملاحظتك...":"Write your note...","اكتب الملاحظة الأول":"Write the note first","تعديل الملاحظة":"Edit note","حذف الملاحظة":"Delete note","تحذف الملاحظة دي؟":"Delete this note?","ما فيش ملاحظات لسه.":"No notes yet.",
+"حركة متكررة":"Recurring transaction","حركة متكررة جديدة":"New recurring transaction","تعديل حركة متكررة":"Edit recurring transaction","حذف الحركة المتكررة":"Delete recurring transaction","تحذف الحركة المتكررة دي؟":"Delete this recurring transaction?","حركات تتسجل لوحدها كل شهر":"Transactions recorded automatically every month","يوم التسجيل كل شهر":"Day of month to record","ما فيش حركات متكررة. ضيف واحدة وهتتسجل لوحدها كل شهر.":"No recurring transactions. Add one and it will record itself monthly.",
+"تاج":"Tag","تاج جديد":"New tag","اسم التاج":"Tag name","اكتب اسم التاج":"Type the tag name","تعديل التاج":"Edit tag","تعديل تاج":"Edit tag","حذف التاج":"Delete tag","تحذف التاج ده؟":"Delete this tag?","ما فيش تاجات لسه.":"No tags yet.",
+"الشهر يبدأ يوم":"Month starts on day","ترحيل الباقي للشهر اللي بعده":"Carry over to next month","اتحفظت الإعدادات":"Settings saved","التنبيه شغال":"Alarm on","التنبيه مقفول":"Alarm off","تنبيه تسجيل مصاريف اليوم":"Daily expenses reminder","انسخ آخر حركة والصقها":"Copy last transaction and paste it","آخر حركة:":"Last transaction:","اتسجلت نسخة النهاردة":"Copy recorded today","الصق نسخة منها النهاردة":"Paste a copy today","انسخها كنص":"Copy as text","تراجع":"Undo",
+"لا حركات لبند":"No transactions for","ما فيش حركات للبند ده في الشهر ده.":"No transactions for this category this month.","في الشهر ده":"this month","أعلى شهر":"Highest month","عدد الحركات":"Number of transactions","ر.ع":"OMR","يناير":"January","فبراير":"February","مارس":"March","أبريل":"April","مايو":"May","يونيو":"June","يوليو":"July","أغسطس":"August","سبتمبر":"September","أكتوبر":"October","نوفمبر":"November","ديسمبر":"December","الاثنين أول الأسبوع":"Monday is first day of week","إضافة إلى الشاشة الرئيسية":"Add to Home Screen","ثبّته على الشاشة الرئيسية":"Pin it to your Home Screen","مصاريفي على الشاشة الرئيسية":"Masareefi on your Home Screen","زي أي تطبيق، وبياناتك محفوظة على تليفونك.":"Like any app, your data stays on your phone.","المشاركة":"Share","افتح رابط التطبيق في":"Open the app link in","اضغط زر":"Tap the","واختر فيه":"button and choose","كده بقى عندك أيقونة":"Now you have an icon","وهتلاقي أقسامك وحركاتك جاهزة هنا. الاستيراد بيضيف من غير ما يكرر اللي موجود.":"Your categories and transactions will be ready here. Import adds without duplicating."
+};
+var I18N_KEYS=Object.keys(I18N).sort(function(a,b){return b.length-a.length});
+var origText=new WeakMap(), origAttr=new WeakMap();
+function trStr(t){ for(var i=0;i<I18N_KEYS.length;i++){ var k=I18N_KEYS[i]; if(t.indexOf(k)>=0) t=t.split(k).join(I18N[k]); } return t; }
+function translateNode(root){
+  if(!root) return;
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  var nodes=[]; while(w.nextNode()) nodes.push(w.currentNode);
+  nodes.forEach(function(n){
+    if(!/[\u0600-\u06FF]/.test(n.nodeValue)) return;
+    if(!origText.has(n)) origText.set(n,n.nodeValue);
+    var v=trStr(origText.get(n)); if(v!==n.nodeValue) n.nodeValue=v;
+  });
+  var els=root.querySelectorAll?root.querySelectorAll("[placeholder],[aria-label],[title]"):[];
+  els.forEach(function(el){
+    ["placeholder","aria-label","title"].forEach(function(a){
+      var v=el.getAttribute(a); if(!v||!/[\u0600-\u06FF]/.test(v)) return;
+      var m=origAttr.get(el)||{}; if(!(a in m)){m[a]=v;origAttr.set(el,m);}
+      el.setAttribute(a,trStr(m[a]));
+    });
+  });
+}
+function restoreNode(root){
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); var nodes=[];
+  while(w.nextNode()) nodes.push(w.currentNode);
+  nodes.forEach(function(n){ if(origText.has(n)) n.nodeValue=origText.get(n); });
+  if(root.querySelectorAll) root.querySelectorAll("[placeholder],[aria-label],[title]").forEach(function(el){
+    var m=origAttr.get(el); if(m) Object.keys(m).forEach(function(a){el.setAttribute(a,m[a]);});
+  });
+}
+var i18nObs=null;
+function applyLang(){
+  var en=S.settings.lang==="en";
+  document.documentElement.lang=en?"en":"ar";
+  document.documentElement.dir=en?"ltr":"rtl";
+  document.title=en?"Masareefi":"مصاريفي";
+  if(i18nObs) i18nObs.disconnect();
+  if(en){
+    translateNode(document.body);
+    i18nObs=new MutationObserver(function(muts){
+      i18nObs.disconnect();
+      muts.forEach(function(m){
+        if(m.type==="characterData"&&m.target.parentNode) translateNode(m.target.parentNode);
+        m.addedNodes.forEach(function(n){ if(n.nodeType===1) translateNode(n); else if(n.nodeType===3&&n.parentNode) translateNode(n.parentNode); });
+      });
+      i18nObs.observe(document.body,{childList:true,subtree:true,characterData:true});
+    });
+    i18nObs.observe(document.body,{childList:true,subtree:true,characterData:true});
+  }else restoreNode(document.body);
+}
+function applyTheme(){
+  var t=S.settings.theme||"auto";
+  var dark=t==="dark"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.theme=dark?"dark":"light";
+  var m=document.querySelector('meta[name="theme-color"]');
+  if(m) m.setAttribute("content",dark?"#121212":"#ffffff");
+}
+if(window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){
+  if((S.settings.theme||"auto")==="auto") applyTheme();
+});
+
+applyTheme(); renderAll(); applyLang(); showView("home");
 (function(){
   var t=null;
   try{
