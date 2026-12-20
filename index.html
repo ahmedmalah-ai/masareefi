@@ -337,7 +337,16 @@ html[data-theme="dark"] .pie-lbl{fill:#fff}
 .pct-badge{flex:none;min-width:44px;text-align:center;color:#fff;font-weight:800;font-size:.75rem;border-radius:7px;padding:4px 5px}
 .stat-row .nm{flex:1;min-width:0;font-weight:700;font-size:.88rem;overflow-wrap:anywhere}
 .stat-row .am{font-weight:800;font-size:.88rem;white-space:nowrap}
-.stat-sub{display:flex;justify-content:space-between;gap:8px;padding:6px 2px 6px 53px;border-bottom:1px solid #f5f5f5;font-size:.76rem;color:#777;width:100%;background:#fff;text-align:right;min-height:36px}
+.stat-sub{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;padding:6px 2px 6px 53px;border-bottom:1px solid #f5f5f5;font-size:.76rem;color:#777;width:100%;background:#fff;text-align:right;min-height:36px}
+.avg-line{display:block;width:100%;font-size:.68rem;color:#999;font-weight:600;margin-top:2px;overflow-wrap:anywhere}
+.avg-sec{padding:8px 0 10px;border-bottom:6px solid #f7f7f7}
+.avg-sec h3{font-size:.85rem;margin:2px 0 8px}
+.avg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.avg-card{border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;background:#fff;min-width:0}
+.avg-card .t{font-size:.7rem;color:#999;font-weight:700;overflow-wrap:anywhere}
+.avg-card .v{font-size:.92rem;font-weight:800;margin:3px 0;overflow-wrap:anywhere}
+.avg-card .d{font-size:.68rem;font-weight:700;overflow-wrap:anywhere}
+.avg-good{color:#2e9e6b}.avg-bad{color:#d63a2e}.avg-flat{color:#999}
 .budget-row{padding:10px 2px;border-bottom:1px solid var(--line)}
 .budget-top{display:flex;align-items:center;gap:8px}
 .budget-top .nm{flex:1;font-weight:700;overflow-wrap:anywhere}
@@ -372,7 +381,8 @@ html[data-theme="dark"] .card,html[data-theme="dark"] .stat,html[data-theme="dar
 html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea,html[data-theme="dark"] .all-btn,html[data-theme="dark"] .chip,html[data-theme="dark"] .btn-ghost,html[data-theme="dark"] .cat-chip,html[data-theme="dark"] .type-toggle button,html[data-theme="dark"] .add-choice,html[data-theme="dark"] .scale-sel{border-color:#3a3a3c}
 html[data-theme="dark"] .seg,html[data-theme="dark"] .seg3,html[data-theme="dark"] .icon-btn,html[data-theme="dark"] .tx-edit,html[data-theme="dark"] code,html[data-theme="dark"] .bar-track,html[data-theme="dark"] .budget-bar{background:#2c2c2e}
 html[data-theme="dark"] .day-head,html[data-theme="dark"] .set-sec,html[data-theme="dark"] .link-preview,html[data-theme="dark"] .kp-grid button,html[data-theme="dark"] .kp-grid .kp-empty,html[data-theme="dark"] .stat-sub{background:#242426}
-html[data-theme="dark"] .day-group,html[data-theme="dark"] .chart-wrap{border-bottom-color:#242426}
+html[data-theme="dark"] .day-group,html[data-theme="dark"] .chart-wrap,html[data-theme="dark"] .avg-sec{border-bottom-color:#242426}
+html[data-theme="dark"] .avg-card{background:#1c1c1e;color:var(--ink)}
 html[data-theme="dark"] .tabs button.on,html[data-theme="dark"] .type-seg button.on,html[data-theme="dark"] .ie-row button.on,html[data-theme="dark"] .ie-row button b,html[data-theme="dark"] .sum-box .t,html[data-theme="dark"] .sum-box.total .v,html[data-theme="dark"] .set-row .tt,html[data-theme="dark"] .icon-top{color:var(--ink)}
 html[data-theme="dark"] .sum-box.on{background:#1c1c1e}
 html[data-theme="dark"] .sum-box.on.in{background:#16283a}
@@ -503,6 +513,7 @@ html[dir="ltr"] .tx,html[dir="ltr"] .tx-main,html[dir="ltr"] button.bar-sub,html
     </div>
     <div class="detail-total"><div class="muted small" id="detail-count"></div>
       <div class="v"><span class="num" id="detail-total">0.000</span> <span class="cur">ر.ع</span></div></div>
+    <div class="avg-sec" id="detail-avg"></div>
     <div class="chart-wrap" id="detail-chart"></div>
     <div id="detail-list"></div>
   </section>
@@ -1248,6 +1259,50 @@ function pieSvg(rows,total){
   }).join("");
   return '<div class="pie-wrap"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="رسم دائري بنسب الأقسام">'+paths+labels+'</svg></div>';
 }
+/* المتوسطات الشهرية لكل بند: متوسط آخر 3 و6 و12 شهر قبل الشهر المعروض،
+   والمقارنة بتوتال الشهر المعروض. الفترة بتظهر بس لو البيانات مغطياها كاملة،
+   عشان الشهور اللي قبل بداية البيانات ما تنزلش المتوسط بالغلط. */
+function dataStartMonthIndex(){
+  var min=null;
+  S.tx.forEach(function(t){
+    var mi=Number(t.date.slice(0,4))*12+Number(t.date.slice(5,7))-1;
+    if(min===null||mi<min) min=mi;
+  });
+  return min;
+}
+function catAverages(kind,catId,subId){
+  var vi=viewYear*12+viewMonth, totals=[];
+  for(var i=0;i<=12;i++) totals.push(0);
+  S.tx.forEach(function(t){
+    if(t.type!==kind||!catFilterMatch(t,catId,subId)) return;
+    var off=vi-(Number(t.date.slice(0,4))*12+Number(t.date.slice(5,7))-1);
+    if(off>=0&&off<=12) totals[off]+=t.amount;
+  });
+  var start=dataStartMonthIndex();
+  var windows=[3,6,12].map(function(n){
+    var available=start!==null&&start<=vi-n, sum=0;
+    if(available) for(var i=1;i<=n;i++) sum+=totals[i];
+    var avg=available?sum/n:null;
+    return {n:n,available:available,avg:avg,
+      pct:(available&&avg>0)?(totals[0]-avg)/avg*100:null};
+  });
+  return {cur:totals[0],windows:windows};
+}
+function avgCompareText(cur,w){
+  if(!w.available) return "بيانات مش كفاية";
+  if(w.avg===0) return cur>0?"الشهر المعروض فيه حركة والمتوسط صفر":"زي المتوسط";
+  if(Math.abs(w.pct)<0.5) return "زي المتوسط";
+  return "الشهر المعروض "+(w.pct>0?"أعلى":"أقل")+" "+
+    Math.abs(w.pct).toFixed(0)+"% من المتوسط";
+}
+function avgLineHtml(kind,catId,subId){
+  var a=catAverages(kind,catId,subId);
+  var avail=a.windows.filter(function(w){return w.available;});
+  if(!avail.length) return "";
+  return '<span class="avg-line">متوسط شهري: '+avail.map(function(w){
+      return "آخر "+w.n+' شهور <span class="num">'+fmt(w.avg)+"</span>";
+    }).join(" · ")+' ر.ع · '+avgCompareText(a.cur,avail[0])+"</span>";
+}
 function renderStats(){
   document.querySelectorAll("#stats-seg button").forEach(function(b){
     b.classList.toggle("on",b.getAttribute("data-stab")===statsTab); });
@@ -1282,11 +1337,11 @@ function renderStats(){
       var showSubs=subKeys.length>1||(subKeys.length===1&&subKeys[0]!=="none");
       var subs=showSubs?subKeys.map(function(sk){
         var sc=catById(sk);
-        return '<button type="button" class="stat-sub" data-cat-detail="'+row.id+'" data-detail-sub="'+sk+'" data-detail-kind="'+statsKind+'"><span>'+esc(sc?sc.name:"من غير قسم فرعي")+'</span><span><span class="num">'+fmt(row.subs[sk])+'</span> ر.ع</span></button>';
+        return '<button type="button" class="stat-sub" data-cat-detail="'+row.id+'" data-detail-sub="'+sk+'" data-detail-kind="'+statsKind+'"><span>'+esc(sc?sc.name:"من غير قسم فرعي")+'</span><span><span class="num">'+fmt(row.subs[sk])+'</span> ر.ع</span>'+avgLineHtml(statsKind,row.id,sk)+'</button>';
       }).join(""):"";
       return '<button type="button" class="stat-row" data-cat-detail="'+row.id+'" data-detail-kind="'+statsKind+'" aria-label="فتح شاشة البند">'+
         '<span class="pct-badge" style="background:'+row.color+'">'+Math.round(row.pct)+'%</span>'+
-        '<span class="nm">'+esc(row.cat?row.cat.name:"من غير قسم")+'</span>'+
+        '<span class="nm">'+esc(row.cat?row.cat.name:"من غير قسم")+avgLineHtml(statsKind,row.id,"")+'</span>'+
         '<span class="am"><span class="num">'+fmt(row.amt)+'</span> <span class="cur">ر.ع</span></span></button>'+subs;
     }).join("");
     html+='<p class="muted small" style="text-align:center">Total <span class="num">'+fmt(tt.net)+'</span> ر.ع · متوسط الصرف في اليوم <span class="num">'+
@@ -1401,6 +1456,22 @@ function detailChartSvg(){
     '<path d="'+area+'" fill="'+color+'" opacity="0.10"/>'+
     '<path d="'+line+'" fill="none" stroke="'+color+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'+dots+'</svg>';
 }
+function renderDetailAverages(){
+  var a=catAverages(detailKind,detailCatId,detailSubId);
+  $("detail-avg").innerHTML='<h3>المتوسطات الشهرية</h3><div class="avg-grid">'+
+    a.windows.map(function(w){
+      if(!w.available)
+        return '<div class="avg-card"><div class="t">آخر '+w.n+' شهور</div>'+
+          '<div class="v">—</div><div class="d avg-flat">بيانات مش كفاية</div></div>';
+      var cls=(w.pct===null||Math.abs(w.pct)<0.5)?"avg-flat":
+        (((detailKind==="out")==(w.pct>0))?"avg-bad":"avg-good");
+      return '<div class="avg-card"><div class="t">آخر '+w.n+' شهور</div>'+
+        '<div class="v"><span class="num">'+fmt(w.avg)+'</span> <span class="cur">ر.ع</span></div>'+
+        '<div class="d '+cls+'">'+avgCompareText(a.cur,w)+'</div></div>';
+    }).join("")+'</div>'+
+    '<p class="muted small" style="margin:6px 0 0">المتوسط من الشهور اللي قبل '+monthTitle()+
+    '، والمقارنة بتوتال الشهر المعروض <span class="num">'+fmt(a.cur)+'</span> ر.ع.</p>';
+}
 function renderCatDetail(){
   if(!detailCatId) return;
   $("detail-name").textContent=detailLabel();
@@ -1413,6 +1484,7 @@ function renderCatDetail(){
   var total=list.reduce(function(a,t){return a+t.amount;},0);
   $("detail-total").textContent=fmt(total);
   $("detail-count").textContent=(detailKind==="in"?"إيرادات":"مصروفات")+" البند في "+monthTitle()+" · "+list.length+" حركة";
+  renderDetailAverages();
   $("detail-chart").innerHTML=detailChartSvg();
   $("detail-list").innerHTML=list.length?groupedByDay(list):
     '<div class="empty">ما فيش حركات للبند ده في الشهر ده.</div>';
@@ -2638,7 +2710,7 @@ var I18N={
 "استيراد بياناتي":"Import my data","اختار ملف":"Choose file","الملف ده مش ملف استيراد صحيح":"This is not a valid import file","تم الاستيراد":"Imported","بقى عندك":"You now have","قسم و":"categories and","حركة جديدة":"new transactions","كانت موجودة قبل كده فما اتكررتش":"already existed, not duplicated","تنزيل نسخة":"Download backup","استرجاع نسخة":"Restore backup","اتسترجعت النسخة":"Backup restored","مسح كل البيانات والبدء من الأول":"Erase all data and start over","تمسح كل الأقسام والقواعد والحركات وتبدأ من الأول على نضيف؟":"Erase all categories, rules and transactions and start fresh?","أيوه، امسح الكل":"Yes, erase all","اتمسح كل حاجة، ابدأ من الأول":"Everything erased, start over","بياناتك":"Your data","كل حاجة محفوظة على الجهاز ده بس، والمبالغ كلها بالريال العماني. اعمل نسخة احتياطية كل فترة.":"Everything is stored on this device only, in Omani rials. Back up regularly.",
 "الإعدادات والشرح":"Settings & help","اللغة":"Language","العربية":"Arabic","فاتح":"Light","غامق":"Dark","حسب الموبايل":"Follow phone","اختار الواجهة فاتحة أو غامقة أو حسب الموبايل، ولون التمييز.":"Choose light, dark, or follow your phone, and the accent color.","اتغير اللون":"Color changed","العملة الأساسية ريال عماني":"Main currency: Omani rial","العملة التانية":"Sub currency","من غير عملة تانية":"No sub currency","ريال عماني":"Omani rial","ريال سعودي":"Saudi riyal","درهم":"Dirham","دولار":"Dollar","جنيه مصري":"Egyptian pound","المبالغ نفسها بالريال العماني زي ما هي.":"Amounts stay in Omani rials.",
 "بصمة الوش والقفل":"Face ID & lock","بصمة الوش والرقم السري":"Face ID & passcode","القفل شغال":"Lock is on","القفل":"Lock","تفعيل ببصمة الوش":"Enable with Face ID","تفعيل قفل بصمة الوش":"Enable Face ID lock","بالرقم السري بس":"Passcode only","الرقم السري":"Passcode","الرقم السري (4 لـ 6 أرقام)":"Passcode (4 to 6 digits)","الرقم السري الحالي":"Current passcode","تغيير الرقم السري":"Change passcode","غيّر الرقم السري":"Change passcode","حفظ الرقم الجديد":"Save new passcode","اكتبه تاني للتأكيد":"Type it again to confirm","الرقم السري لازم 4 لـ 6 أرقام":"Passcode must be 4 to 6 digits","الرقمين مش زي بعض":"The two passcodes do not match","الرقم السري غلط":"Wrong passcode","الرقم السري غلط، جرّب تاني.":"Wrong passcode, try again.","الرقم السري الحالي غلط":"Current passcode is wrong","اتفعّل قفل بصمة الوش":"Face ID lock enabled","اتفعّل القفل بالرقم السري":"Passcode lock enabled","اتلغى القفل":"Lock disabled","إلغاء القفل":"Disable lock","اكتب الرقم السري عشان تلغي القفل.":"Type the passcode to disable the lock.","خليه شغال":"Keep it on","اقفل دلوقتي":"Lock now","دخول بالرقم السري":"Enter with passcode","التطبيق مقفول. اكتب الرقم السري عشان تفتح.":"App is locked. Type the passcode to open.","بص للتليفون، بصمة الوش هتفتح لوحدها.":"Look at your phone, Face ID will open it.","حاول ببصمة الوش تاني":"Try Face ID again","بصمة الوش ما اشتغلتش، اضغط في أي حتة عشان تحاول تاني، أو اكتب الرقم السري.":"Face ID did not work. Tap anywhere to retry, or type the passcode.","إعادة ربط بصمة الوش من التطبيق ده":"Re-link Face ID from this app","اتربطت بصمة الوش من التطبيق ده":"Face ID re-linked from this app","اقفل وافتح عشان تجربها":"Close and reopen to try it","فعّل القفل عشان التطبيق يطلب بصمة الوش":"Enable the lock so the app asks for Face ID","هيطلب بصمة الوش":"will ask for Face ID","كل ما التطبيق يفتح. الرقم السري بديل لو البصمة ما اشتغلتش، فاحفظه كويس.":"every time the app opens. The passcode is a fallback, keep it safe.",
-"الميزانية":"Budget","ميزانية الشهر لكل قسم مصروفات. اكتب المبلغ وسيبه، هيتحفظ لوحده.":"Monthly budget per expense category. Type the amount and it saves itself.","ميزانية كل قسم في الشهر":"Monthly budget per category","الباقي":"Remaining","باقي":"remaining","اتحفظت الميزانية":"Budget saved","متوسط الصرف في اليوم":"Average daily spending","تقارير":"Reports",
+"الميزانية":"Budget","ميزانية الشهر لكل قسم مصروفات. اكتب المبلغ وسيبه، هيتحفظ لوحده.":"Monthly budget per expense category. Type the amount and it saves itself.","ميزانية كل قسم في الشهر":"Monthly budget per category","الباقي":"Remaining","باقي":"remaining","اتحفظت الميزانية":"Budget saved","متوسط الصرف في اليوم":"Average daily spending","المتوسطات الشهرية":"Monthly averages","متوسط شهري":"Monthly average","الشهر المعروض فيه حركة والمتوسط صفر":"Displayed month has activity and the average is zero","المتوسط من الشهور اللي قبل":"Average of the months before","والمقارنة بتوتال الشهر المعروض":"compared with the displayed month total","الشهر المعروض":"Displayed month","زي المتوسط":"same as the average","بيانات مش كفاية":"Not enough data","من المتوسط":"than the average","أعلى":"higher","أقل":"lower","آخر":"Last","شهور":"months","تقارير":"Reports",
 "ملاحظة":"Note","اكتب ملاحظتك...":"Write your note...","اكتب الملاحظة الأول":"Write the note first","تعديل الملاحظة":"Edit note","حذف الملاحظة":"Delete note","تحذف الملاحظة دي؟":"Delete this note?","ما فيش ملاحظات لسه.":"No notes yet.",
 "حركة متكررة":"Recurring transaction","حركة متكررة جديدة":"New recurring transaction","تعديل حركة متكررة":"Edit recurring transaction","حذف الحركة المتكررة":"Delete recurring transaction","تحذف الحركة المتكررة دي؟":"Delete this recurring transaction?","حركات تتسجل لوحدها كل شهر":"Transactions recorded automatically every month","يوم التسجيل كل شهر":"Day of month to record","ما فيش حركات متكررة. ضيف واحدة وهتتسجل لوحدها كل شهر.":"No recurring transactions. Add one and it will record itself monthly.",
 "تاج":"Tag","تاج جديد":"New tag","اسم التاج":"Tag name","اكتب اسم التاج":"Type the tag name","تعديل التاج":"Edit tag","تعديل تاج":"Edit tag","حذف التاج":"Delete tag","تحذف التاج ده؟":"Delete this tag?","ما فيش تاجات لسه.":"No tags yet.",
